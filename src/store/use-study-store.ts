@@ -8,7 +8,7 @@ interface StudyState {
   syllabus: string;
   materialsText: string[];
   analysisResult: any | null;
-  
+
   // UI Status
   status: 'idle' | 'extracting' | 'analyzing' | 'saving' | 'completed' | 'error';
   progress: number; // 0 to 100
@@ -34,7 +34,7 @@ export const useStudyStore = create<StudyState>((set, get) => ({
   processFiles: async (files) => {
     set({ status: 'extracting', progress: 0, errorMessage: null });
     const texts: string[] = [];
-    
+
     try {
       for (let i = 0; i < files.length; i++) {
         const text = await extractTextFromPDF(files[i]);
@@ -49,7 +49,7 @@ export const useStudyStore = create<StudyState>((set, get) => ({
 
   runAnalysis: async (projectId) => {
     const { syllabus, materialsText } = get();
-    
+
     if (!syllabus || materialsText.length === 0) {
       set({ status: 'error', errorMessage: 'Thiếu đề cương hoặc tài liệu học tập' });
       return;
@@ -60,15 +60,15 @@ export const useStudyStore = create<StudyState>((set, get) => ({
     try {
       // 1. Combine all materials into one context
       const fullContext = materialsText.join('\n\n');
-      
+
       // 2. Call Gemini AI
       const result = await analyzeKnowledgeGaps(syllabus, fullContext);
-      
+
       set({ analysisResult: result, status: 'saving' });
 
       // 3. Save to Database via Server Action
       const saveResponse = await saveAnalysis(projectId, result);
-      
+
       if (saveResponse.success) {
         set({ status: 'completed' });
       } else {

@@ -1,19 +1,17 @@
-import * as pdfjsLib from 'pdfjs-dist';
-
-// Configure the worker - this is essential for pdfjs-dist to work
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
-
-export interface ExtractedPage {
-  pageNumber: number;
-  text: string;
-}
-
 /**
- * Extracts raw text from a PDF file on the client side.
- * @param file The PDF file object from an input or drag-and-drop
- * @returns A promise that resolves to the full extracted text
+ * Bóc tách text từ PDF - Đã sửa lỗi DOMMatrix cho Next.js
  */
+
 export async function extractTextFromPDF(file: File): Promise<string> {
+  // Chỉ chạy ở phía Client
+  if (typeof window === 'undefined') return '';
+
+  // Nạp động pdfjs-dist để tránh lỗi DOMMatrix trên Server
+  const pdfjsLib = await import('pdfjs-dist');
+  
+  // Thiết lập worker
+  pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
   
@@ -33,9 +31,6 @@ export async function extractTextFromPDF(file: File): Promise<string> {
   return fullText;
 }
 
-/**
- * Validates if the file is a PDF
- */
 export function isPDF(file: File): boolean {
   return file.type === 'application/pdf';
 }

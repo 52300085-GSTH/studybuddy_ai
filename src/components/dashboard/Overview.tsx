@@ -1,78 +1,101 @@
 'use client';
 
 import React from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Text } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { motion } from 'framer-motion';
+import { AlertCircle, Star } from 'lucide-react';
 
 interface OverviewProps {
   coverage: number;
-  summary: string;
+  gapCount: number;
+  priorityCount: number;
 }
 
-export const Overview: React.FC<OverviewProps> = ({ coverage, summary }) => {
+export const Overview: React.FC<OverviewProps> = ({ coverage, gapCount, priorityCount }) => {
   const data = [
     { name: 'Covered', value: coverage },
-    { name: 'Missing', value: 100 - coverage },
+    { name: 'Remaining', value: 100 - coverage },
   ];
 
-  const COLORS = ['#10b981', '#f43f5e']; // Emerald-500 and Rose-500
+  const COLORS = ['#06b6d4', '#e2e8f0']; // Cyan and Light Gray
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-      {/* Chart Section */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="col-span-1 bg-white dark:bg-zinc-900 p-6 rounded-3xl border border-zinc-200 dark:border-zinc-800 flex flex-col items-center justify-center min-h-[300px]"
-      >
-        <h3 className="text-zinc-500 text-sm font-medium mb-4 uppercase tracking-wider">Độ phủ kiến thức</h3>
-        <div className="w-full h-48 relative">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={data}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={80}
-                paddingAngle={5}
-                dataKey="value"
-                stroke="none"
-              >
-                {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="absolute inset-0 flex items-center justify-center flex-col">
-            <span className="text-4xl font-bold text-zinc-900 dark:text-white">{coverage}%</span>
+    <div className="space-y-4">
+      <h3 className="text-zinc-500 text-sm font-bold uppercase tracking-widest px-2">Current Knowledge Coverage</h3>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Chart Card */}
+        <motion.div 
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="lg:col-span-4 bg-white p-8 rounded-[32px] border border-zinc-100 flex items-center justify-center relative shadow-sm"
+        >
+          <div className="w-48 h-48 relative">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={data}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={65}
+                  outerRadius={85}
+                  paddingAngle={0}
+                  dataKey="value"
+                  stroke="none"
+                  startAngle={90}
+                  endAngle={-270}
+                >
+                  {data.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index]} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="absolute inset-0 flex items-center justify-center flex-col">
+              <span className="text-5xl font-black text-zinc-900">{coverage}%</span>
+              <span className="text-[10px] font-bold uppercase text-zinc-400 tracking-tighter">Covered</span>
+            </div>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
 
-      {/* Summary Section */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="col-span-1 md:col-span-2 bg-white dark:bg-zinc-900 p-8 rounded-3xl border border-zinc-200 dark:border-zinc-800 flex flex-col justify-center"
-      >
-        <h3 className="text-zinc-500 text-sm font-medium mb-4 uppercase tracking-wider">Tóm tắt phân tích</h3>
-        <p className="text-xl md:text-2xl font-semibold text-zinc-800 dark:text-zinc-100 leading-relaxed">
-          {summary || "Đang chờ dữ liệu phân tích từ AI..."}
-        </p>
-        <div className="mt-6 flex gap-4">
-            <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
-                <span className="text-sm text-zinc-600 dark:text-zinc-400 font-medium">Đã bao phủ</span>
+        {/* Identified Gaps Card */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="lg:col-span-4 blue-gradient-card p-8 rounded-[32px] flex flex-col justify-between relative overflow-hidden"
+        >
+          <div className="z-10">
+            <h4 className="text-blue-100 text-sm font-bold opacity-80">Identified Gaps</h4>
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="text-6xl font-black">{gapCount}</span>
             </div>
-            <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-rose-500"></div>
-                <span className="text-sm text-zinc-600 dark:text-zinc-400 font-medium">Cần bổ sung</span>
+            <p className="text-blue-100 text-sm font-medium mt-2">Critical Concept Gaps</p>
+          </div>
+          <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-20">
+            <AlertCircle size={80} strokeWidth={3} />
+          </div>
+        </motion.div>
+
+        {/* Prioritized Review Items Card */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="lg:col-span-4 bg-[#60a5fa] text-white p-8 rounded-[32px] flex flex-col justify-between relative overflow-hidden"
+        >
+          <div className="z-10">
+            <h4 className="text-blue-50 text-sm font-bold opacity-80">Prioritized Review Items</h4>
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="text-6xl font-black">{priorityCount}</span>
             </div>
-        </div>
-      </motion.div>
+            <p className="text-blue-50 text-sm font-medium mt-2">High Priority Topics</p>
+          </div>
+          <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-20">
+            <Star size={80} fill="currentColor" />
+          </div>
+        </motion.div>
+      </div>
     </div>
   );
 };
